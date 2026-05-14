@@ -3,6 +3,7 @@ package tui
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -56,60 +57,117 @@ func (m Model) updateDashboard(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m Model) contentWidth() int {
+	w := m.width
+	if w < 64 {
+		w = 80 // default before WindowSizeMsg fires
+	}
+	// Leave left margin (2) + right margin (2)
+	return w - 4
+}
+
 func (m Model) viewDashboard() string {
 	p := m.state.Project
+	cw := m.contentWidth()
 
+	// ── Deadline ──────────────────────────────────────────────────
 	var deadlineStr string
 	switch {
 	case p.IsExpired():
-		deadlineStr = criticalStyle.Render(fmt.Sprintf("✗ Deadline encerrado há %.0fh", math.Abs(p.HoursRemaining())))
-	case p.HoursRemaining() <= 48:
-		deadlineStr = criticalStyle.Render(fmt.Sprintf("⚠ %.0fh restantes — URGENTE!", p.HoursRemaining()))
-	default:
-		deadlineStr = fmt.Sprintf("⏳ %d dias, %dh restantes  (%s)",
-			p.DaysRemaining(),
-			int(p.HoursRemaining())%24,
-			p.Deadline.Format("02/01/2006"),
+		deadlineStr = criticalStyle.Render(
+			fmt.Sprintf("✗  deadline encerrado há %.0fh", math.Abs(p.HoursRemaining())),
 		)
+	case p.HoursRemaining() <= 48:
+		deadlineStr = criticalStyle.Render(
+			fmt.Sprintf("⚠  %.0fh restantes — URGENTE!", p.HoursRemaining()),
+		)
+	default:
+		days := p.DaysRemaining()
+		hours := int(p.HoursRemaining()) % 24
+		date := p.Deadline.Format("02/01/2006")
+		deadlineStr = dimStyle.Render("⏳ ") +
+			accentStyle.Render(fmt.Sprintf("%dd %dh", days, hours)) +
+			dimStyle.Render(fmt.Sprintf("  até %s", date))
 	}
 
+	// ── Progresso ─────────────────────────────────────────────────
 	progress := m.state.OverallProgress()
-	progressLine := "Progresso: " + renderProgressBar(progress, 28)
+	barWidth := cw - 14 // card left-border(2) + label space(4) + "NN%"(4) + margin
+	if barWidth < 20 {
+		barWidth = 20
+	}
+	progressLine := renderProgressBar(progress, barWidth)
 
+	// ── Alerta crítico ─────────────────m───────────────────────────
 	critical := m.state.CriticalPending()
 	var alertLine string
 	if len(critical) > 0 {
-		alertLine = criticalStyle.Render(fmt.Sprintf("⚠ %d bloqueador(es) crítico(s) pendente(s)!", len(critical)))
+		count := pluralize(len(critical), "bloqueador crítico", "bloqueadores críticos")
+		alertLine = criticalStyle.Render("⚠  " + count + " pendente")
 	} else {
-		alertLine = completedStyle.Render("✓ Nenhum bloqueador crítico")
+		alertLine = completedStyle.Render("✓  sem bloqueadores críticos")
 	}
 
-	header := lipgloss.JoinVertical(lipgloss.Left,
+	// ── Status card ───────────────────────────────────────────────
+	statusCard := cardStyle.Render(lipgloss.JoinVertical(lipgloss.Left,
 		headerStyle.Render(p.Name),
 		deadlineStr,
 		progressLine,
+		"",
 		alertLine,
-	)
+	))
 
+	// ── Separator ─────────────────────────────────────────────────
+	sep := renderSeparator(cw)
+
+	// ── Menu ──────────────────────────────────────────────────────
+	// Use lipgloss.Width() to measure ANSI strings and compute gap manually.
+	// lipgloss.NewStyle().Width().Render(ansiStr) double-wraps ANSI → miscounts → line overflow.
 	var menu string
 	for i, item := range dashMenuItems {
-		line := fmt.Sprintf("  [%s] %s", item.key, item.label)
-		if i == m.menuCursor {
-			menu += selectedStyle.Render(line) + "\n"
-		} else {
-			menu += normalItemStyle.Render(line) + "\n"
+		isSelected := i == m.menuCursor
+
+		arrowRendered := "  "
+		if isSelected {
+			arrowRendered = menuArrowStyle.Render("❯ ")
 		}
+
+		labelRendered := dimStyle.Render(item.label)
+		if isSelected {
+			labelRendered = selectedStyle.Render(item.label)
+		}
+
+		keyRendered := menuKeyStyle.Render(item.key)
+
+		// Build left portion and measure with lipgloss.Width (strips ANSI correctly)
+		leftPart := "  " + arrowRendered + labelRendered
+		gap := cw - lipgloss.Width(leftPart) - lipgloss.Width(keyRendered)
+		if gap < 2 {
+			gap = 2
+		}
+
+		line := leftPart + strings.Repeat(" ", gap) + keyRendered
+		menu += line + "\n"
 	}
 
-	help := helpStyle.Render("↑↓/jk navegar  Enter/número selecionar  q sair")
+	// ── Help ──────────────────────────────────────────────────────
+	helpText := strings.Join([]string{
+		helpStyle.Render("↑↓") + helpKeyStyle.Render("/jk"),
+		helpKeyStyle.Render(" navegar  "),
+		helpStyle.Render("Enter") + helpKeyStyle.Render(" ou número selecionar  "),
+		helpStyle.Render("q") + helpKeyStyle.Render(" sair"),
+	}, "")
 
+	indent := lipgloss.NewStyle().MarginLeft(2)
 	return lipgloss.JoinVertical(lipgloss.Left,
-		RenderLogo(m.version),
-		"\n",
-		"  "+header,
-		"\n",
+		indent.Render(RenderLogo(m.version, cw)),
+		"",
+		indent.Render(statusCard),
+		"",
+		"  "+sep,
+		"",
 		menu,
-		"\n",
-		"  "+help,
+		"",
+		"  "+helpText,
 	)
 }
