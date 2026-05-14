@@ -7,7 +7,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const Version = "v0.1.0"
+// Version is set at build time via -ldflags "-X 'github.com/andre-0303/fiap-gs/cmd.Version=vX.Y.Z'"
+var Version = "v0.1.0"
 
 var rootCmd = &cobra.Command{
 	Use:     "fiap-gs",

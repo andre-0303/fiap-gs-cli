@@ -1,0 +1,13 @@
+# Estado do projeto — gerado por 'fiap-gs init', específico de cada usuário
+gs-project.json
+gs-project.json.tmp
+
+# Binários compilados localmente
+fiap-gs
+fiap-gs.exe
+
+# Build cross-platform
+dist/
+
+# Cobertura de testes
+coverage.out
