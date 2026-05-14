@@ -1,16 +1,11 @@
-```
-  ███████╗██╗  █████╗ ██████╗
-  ██╔════╝██║ ██╔══██╗██╔══██╗
-  █████╗  ██║ ███████║██████╔╝
-  ██╔══╝  ██║ ██╔══██║██╔═══╝
-  ██║     ██║ ██║  ██║██║
-  ╚═╝     ╚═╝ ╚═╝  ╚═╝╚═╝
+<p align="center">
+  <img src="assets/fiap_gs_helper_logo_v2.png" alt="FIAP GS Helper — Global Solution CLI" width="800" />
+</p>
 
-  GS HELPER  ·  Global Solution CLI  ·  v0.1.0
-```
-
-> Ferramenta CLI **open source** para gerenciar projetos do **Global Solution** da FIAP.
-> Checklist de entregas, tarefas da equipe e validação de pendências críticas — tudo no terminal, offline e sem cadastro.
+<p align="center">
+  Ferramenta CLI <strong>open source</strong> para gerenciar projetos do <strong>Global Solution</strong> da FIAP.<br/>
+  Checklist de entregas, tarefas da equipe e validação de pendências críticas — tudo no terminal, offline e sem cadastro.
+</p>
 
 
 ---
@@ -240,6 +235,13 @@ Este é um projeto **open source** sob licença MIT. Contribuições são bem-vi
 
 ---
 
-## Licença
+<div align="center">
 
-[MIT](LICENSE) — use, modifique e distribua à vontade.
+**Let's Rock The Future** 🚀
+
+Projeto open-source independente, desenvolvido pela comunidade FIAP.
+Não possui vínculo oficial com a instituição FIAP.
+
+FIAP Achievements &nbsp;·&nbsp; © 2026
+
+</div>
