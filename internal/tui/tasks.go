@@ -290,7 +290,7 @@ func (m Model) viewTaskForm() string {
 		if active {
 			style = activeInputStyle
 		}
-		return labelStyle.Render(label) + style.Render(input)
+		return lipgloss.JoinHorizontal(lipgloss.Top, labelStyle.Render(label), style.Render(input))
 	}
 
 	fields := lipgloss.JoinVertical(lipgloss.Left,

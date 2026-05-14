@@ -49,15 +49,18 @@ func NewModel(state *domain.State, version string) Model {
 	title := textinput.New()
 	title.Placeholder = "Ex: Criar diagrama ER"
 	title.CharLimit = 100
+	title.Width = 32
 	title.Focus()
 
 	assignee := textinput.New()
 	assignee.Placeholder = "Ex: João"
 	assignee.CharLimit = 50
+	assignee.Width = 32
 
 	dueDate := textinput.New()
 	dueDate.Placeholder = "YYYY-MM-DD (opcional)"
 	dueDate.CharLimit = 10
+	dueDate.Width = 32
 
 	return Model{
 		screen:        screenDashboard,
